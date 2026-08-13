@@ -64,19 +64,41 @@ grid and the chart narrows with it; click a point to filter to that source.
 
 ## Install
 
-Requires Python 3.10+.
+Requires Python 3.10+ and pip 21.3+.
 
 ```bash
 git clone https://github.com/TreySchneider95/Parquete-viewer.git
 cd Parquete-viewer
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip                 # see note below
 pip install -e .
 ```
+
+> **The pip upgrade is not optional on older systems.** This project has no
+> `setup.py` — it is packaged with `pyproject.toml` alone. Editable installs from
+> `pyproject.toml` need [PEP 660](https://peps.python.org/pep-0660/) support, which
+> arrived in pip 21.3. Older pip fails with:
+>
+> ```
+> ERROR: File "setup.py" not found. Directory cannot be installed in editable mode
+> (A "pyproject.toml" file was found, but editable mode currently requires a setup.py based build.)
+> ```
+>
+> Upgrading pip is the fix. A venv created by an older Python often seeds an old
+> pip even when the system pip is current.
 
 On Linux, Qt also needs a few system libraries:
 
 ```bash
 sudo apt install libegl1 libgl1 libxkbcommon-x11-0 libfontconfig1 libdbus-1-3 libxcb-cursor0
+```
+
+`pqview` is a desktop app, so it needs a display. Over SSH use `ssh -X`; in a
+remote container use an X server, VNC, or a desktop session. To check that the
+install itself is sound without a display:
+
+```bash
+QT_QPA_PLATFORM=offscreen python -c "from pqview.ui.app import create_app; create_app([]); print('ok')"
 ```
 
 ## Run
